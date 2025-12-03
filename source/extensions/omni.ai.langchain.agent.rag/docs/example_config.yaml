@@ -1,0 +1,213 @@
+# Example Configuration for NVIDIA RAG Agent
+# 
+# This file shows example configurations for the RAG agent.
+# Copy relevant sections to your nvidia_rag config or environment variables.
+
+# =============================================================================
+# Vector Database Configuration
+# =============================================================================
+
+vector_store:
+  # Vector database type: "milvus" or "elasticsearch"
+  name: "milvus"
+  
+  # Database connection URL
+  url: "http://localhost:19530"
+  
+  # Default collection name
+  default_collection_name: "knowledge_base"
+  
+  # Milvus-specific settings
+  enable_gpu_index: true
+  enable_gpu_search: true
+  index_type: "GPU_CAGRA"
+  search_type: "dense"  # or "hybrid" for hybrid search
+
+# =============================================================================
+# Embedding Model Configuration
+# =============================================================================
+
+embeddings:
+  # NVIDIA NIM embedding model
+  model_name: "nvidia/llama-3.2-nv-embedqa-1b-v2"
+  
+  # Embedding dimensions (must match model)
+  dimensions: 2048
+  
+  # Server URL (empty for NVIDIA API Catalog)
+  # Use "" for API catalog or specify local NIM endpoint
+  # Examples:
+  #   ""  # Use NVIDIA API Catalog (default)
+  #   "http://localhost:9080/v1"  # Local NIM endpoint (port 9080)
+  #   "http://workstation-ip:9080/v1"  # Remote NIM endpoint (port 9080)
+  server_url: ""
+  
+  # Model engine type
+  model_engine: "nvidia-ai-endpoints"
+
+# =============================================================================
+# LLM Configuration
+# =============================================================================
+
+llm:
+  # NVIDIA NIM LLM model for generation
+  model_name: "nvidia/llama-3.3-nemotron-super-49b-v1.5"
+  
+  # Server URL (empty for NVIDIA API Catalog)
+  # Use "" for API catalog or specify local NIM endpoint
+  # Examples:
+  #   ""  # Use NVIDIA API Catalog (default)
+  #   "http://localhost:8999/v1"  # Local NIM endpoint (port 8999)
+  #   "http://workstation-ip:8999/v1"  # Remote NIM endpoint (port 8999)
+  server_url: ""
+  
+  # Model engine type
+  model_engine: "nvidia-ai-endpoints"
+  
+  # Generation parameters
+  parameters:
+    max_tokens: 32768
+    temperature: 0
+    top_p: 1.0
+
+# =============================================================================
+# Reranking Configuration
+# =============================================================================
+
+ranking:
+  # NVIDIA reranking model
+  model_name: "nvidia/llama-3.2-nv-rerankqa-1b-v2"
+  
+  # Server URL (empty for NVIDIA API Catalog)
+  # Use "" for API catalog or specify local NIM endpoint
+  # Examples:
+  #   ""  # Use NVIDIA API Catalog (default)
+  #   "http://localhost:1976/v1"  # Local NIM endpoint (port 1976)
+  #   "http://workstation-ip:1976/v1"  # Remote NIM endpoint (port 1976)
+  server_url: ""
+  
+  # Enable/disable reranking
+  enable_reranker: true
+  
+  model_engine: "nvidia-ai-endpoints"
+
+# =============================================================================
+# Retriever Configuration
+# =============================================================================
+
+retriever:
+  # Number of final documents to return after reranking
+  top_k: 10
+  
+  # Number of candidates to retrieve from vector DB before reranking
+  vdb_top_k: 100
+  
+  # Minimum confidence score threshold (0.0 to 1.0)
+  score_threshold: 0.0
+
+# =============================================================================
+# NV-Ingest Configuration (Document Processing)
+# =============================================================================
+
+nv_ingest:
+  # NV-Ingest service connection
+  message_client_hostname: "localhost"
+  message_client_port: 7670
+  
+  # Document extraction settings
+  extract_text: true
+  extract_tables: true
+  extract_charts: true
+  extract_images: false  # Set to true if using VLM
+  extract_infographics: false
+  
+  # PDF extraction method: "pdfium", "nemoretriever_parse", or "None"
+  pdf_extract_method: "None"
+  
+  # Text splitting
+  tokenizer: "intfloat/e5-large-unsupervised"
+  chunk_size: 1024
+  chunk_overlap: 150
+  enable_pdf_splitter: true
+  
+  # Image captioning (if extract_images is true)
+  caption_model_name: "nvidia/llama-3.1-nemotron-nano-vl-8b-v1"
+  caption_endpoint_url: "https://integrate.api.nvidia.com/v1/chat/completions"
+
+# =============================================================================
+# MinIO Configuration (for Citations)
+# =============================================================================
+
+minio:
+  endpoint: "localhost:9010"
+  access_key: "minioadmin"
+  secret_key: "minioadmin"
+
+# =============================================================================
+# RAG Features
+# =============================================================================
+
+# Enable query rewriting for improved search
+query_rewriter:
+  enable_query_rewriter: false
+  model_name: "nvidia/llama-3.3-nemotron-super-49b-v1.5"
+  server_url: ""
+
+# Enable citations in responses
+enable_citations: true
+
+# Enable VLM for visual understanding (requires extract_images: true)
+enable_vlm_inference: false
+vlm:
+  model_name: "nvidia/llama-3.1-nemotron-nano-vl-8b-v1"
+  server_url: "http://localhost:1977/v1"  # Port 1977 (optional)
+
+# Default confidence threshold for filtering results
+default_confidence_threshold: 0.0
+
+# =============================================================================
+# Environment Variables
+# =============================================================================
+# 
+# Set these environment variables before running:
+#
+# # NVIDIA API Key (required for API Catalog)
+# export NVIDIA_API_KEY="nvapi-..."
+#
+# # Vector Database URL
+# export APP_VECTORSTORE_URL="http://localhost:19530"
+#
+# # Default collection name
+# export COLLECTION_NAME="knowledge_base"
+#
+# # Enable features
+# export ENABLE_RERANKER="true"
+# export ENABLE_CITATIONS="true"
+# export ENABLE_VLM_INFERENCE="false"
+#
+# =============================================================================
+# Local NIM Deployment (Workstation)
+# =============================================================================
+#
+# To use local NIM endpoints instead of API Catalog:
+#
+# # LLM endpoint (local NIM - port 8999)
+# export LLM_SERVERURL="http://localhost:8999/v1"
+#
+# # Embedding endpoint (local NIM - port 9080)
+# export APP_EMBEDDINGS_SERVERURL="http://localhost:9080/v1"
+#
+# # Reranker endpoint (local NIM - port 1976)
+# export APP_RANKING_SERVERURL="http://localhost:1976/v1"
+#
+# # VLM endpoint (local NIM - port 1977, optional)
+# export APP_VLM_SERVERURL="http://localhost:1977/v1"
+#
+# # Remote workstation (if NIM runs on different machine)
+# # export LLM_SERVERURL="http://workstation-ip:8999/v1"
+# # export APP_EMBEDDINGS_SERVERURL="http://workstation-ip:9080/v1"
+# # export APP_RANKING_SERVERURL="http://workstation-ip:1976/v1"
+#
+# See LOCAL_NIM_DEPLOYMENT.md for detailed setup instructions.
+#
+

@@ -1,0 +1,136 @@
+# Embedding configuration with increased timeout for large documents
+embeddings:
+  model_name: "nvidia/llama-3.2-nv-embedqa-1b-v2"
+  dimensions: 1024
+  server_url: "http://10.0.0.5:9080/v1"
+  model_engine: "nvidia-ai-endpoints"
+  # Increased timeout for large document embedding (10 minutes)
+  timeout: 600
+
+# LLM configuration for answer generation
+llm:
+  model_name: "nvidia/llama-3.3-nemotron-super-49b-v1.5"
+  server_url: "http://10.0.0.5:8999/v1"
+  temperature: 0.0
+  top_p: 0.95
+  max_tokens: 4096
+  # Timeout for LLM generation (5 minutes)
+  timeout: 300
+
+# Ranking/Reranking configuration
+ranking:
+  model_name: "nvidia/nv-rerankqa-mistral-4b-v3"
+  server_url: "http://10.0.0.5:1976/v1"
+  enable_reranker: true
+  # Timeout for reranking (2 minutes)
+  timeout: 120
+
+# VLM configuration (optional, for image understanding)
+vlm:
+  model_name: "nvidia/neva-22b"
+  server_url: "http://10.0.0.5:1977/v1"
+  enabled: false
+  timeout: 180
+
+# Vector store configuration
+vector_store:
+  name: "milvus"
+  url: "http://10.0.0.5:19530"
+  default_collection_name: "knowledge_base"
+  # Milvus connection timeout
+  timeout: 60
+
+# Retriever configuration
+retriever:
+  top_k: 10              # Final number of documents after reranking
+  vdb_top_k: 100         # Number of candidates from vector DB before reranking
+  score_threshold: 0.0   # Minimum relevance score (0.0 = no filtering)
+
+# Query processing features
+query_processing:
+  enable_query_rewriting: false
+  enable_guardrails: false
+  enable_filter_generator: false
+  enable_query_decomposition: false
+
+# nv-ingest configuration for document processing
+nv_ingest:
+  message_client_hostname: "10.0.0.5"
+  message_client_port: 7670
+  message_client_protocol: "grpc"
+  # Increased timeout for large PDF processing (20 minutes)
+  timeout: 1200
+  # Batch size for document processing
+  batch_size: 10
+  # Enable progress tracking
+  progress_tracking: true
+
+# MinIO configuration for object storage
+minio:
+  endpoint: "10.0.0.5:9010"
+  access_key: "minioadmin"
+  secret_key: "minioadmin"
+  bucket_name: "nv-ingest"
+  secure: false  # Use HTTP instead of HTTPS
+
+# Text splitting configuration
+text_splitter:
+  chunk_size: 1024
+  chunk_overlap: 150
+  # For larger documents, you may want to increase chunk_size:
+  # chunk_size: 2048
+  # chunk_overlap: 200
+
+# Temporary directory for processing
+temp_dir: "/tmp/nvidia_rag"
+
+# Tracing and monitoring (optional)
+tracing:
+  enabled: false
+  otlp_http_endpoint: ""
+  otlp_grpc_endpoint: ""
+  prometheus_multiproc_dir: "/tmp/prometheus_multiproc"
+
+# HTTP client configuration for all services
+http_client:
+  # Global timeout for HTTP requests (seconds)
+  timeout: 300
+  # Maximum retries for failed requests
+  max_retries: 3
+  # Retry backoff multiplier
+  retry_backoff: 2
+  # Connection pool size
+  pool_connections: 10
+  pool_maxsize: 20
+
+# Elasticsearch configuration (if using Elasticsearch instead of Milvus)
+elasticsearch:
+  url: "http://10.0.0.5:9200"
+  # Increased timeout for large document operations
+  request_timeout: 600
+  max_retries: 3
+
+# Performance tuning
+performance:
+  # Number of parallel workers for document processing
+  num_workers: 4
+  # Enable caching of embeddings
+  enable_embedding_cache: true
+  # Cache TTL in seconds
+  cache_ttl: 3600
+  # Maximum items in cache
+  cache_maxsize: 1000
+
+# Feature flags
+features:
+  enable_citations: true
+  enable_vlm_inference: false
+  enable_query_rewriting: false
+  enable_guardrails: false
+  enable_reflection: false
+  enable_query_decomposition: false
+
+# Logging configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
